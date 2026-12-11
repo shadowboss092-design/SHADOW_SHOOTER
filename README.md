@@ -1,26 +1,17 @@
-# SHADOW SHOOTER — Android-first starter
+# SHADOW SHOOTER — Godot 4 Android Prototype
 
-A small Godot 4 offline 3D prototype intended as the starting point for an Android game.
+Android-first offline third-person shooter prototype.
 
 ## Included
-- Dark/cyan lobby UI with a large **START MATCH** button
-- Store, Character, Vault, Weapon, Missions and Events menu labels
-- MP5 and MP40 listed in the lobby loadout
-- Procedurally generated training arena with cover blocks
-- Third-person camera and placeholder capsule player
-- Eight simple bot opponents
-- Health, ammo, kills and shrinking safe-zone timer
-- Touchscreen FIRE, RELOAD and JUMP buttons
+- Premium dark/cyan lobby and Start Match button
+- Generated 3D test arena and cover
+- Mobile movement joystick and right-side touch look
+- Fire, reload and jump controls
+- Basic player and bot placeholder characters
+- MP5 / MP40 loadout labels and separate stylized weapon placeholder script
 
-## Open in Godot
-1. Install Godot 4.x Standard (not .NET).
-2. Clone or download this repository.
-3. Open Godot Project Manager → Import.
-4. Select this repository's `project.godot`.
-5. Run the project.
+## Open
+Open this folder in Godot 4.x and run scenes/Main.tscn.
 
-## Android export
-Install Godot export templates and configure Android SDK/JDK paths in Editor Settings → Export → Android. Add an Android export preset and export an APK.
-
-## Current limitations
-This is **not a finished Free Fire-style game**. Player and bot characters are capsule placeholders. MP5/MP40 are currently loadout labels, not finished 3D weapon models. Proper mobile movement joystick, weapon inventory, weapon models/animations, sound, vehicles, squads, matchmaking, online multiplayer, server infrastructure and 100-player matches are not included yet. Test on a real Android phone and optimize for its hardware before release.
+## Current limits
+This is an early prototype, not a finished commercial game. It is offline only; there is no online multiplayer or matchmaking. Models are placeholders and this project has not yet been tested on a physical Android device. Android export templates and SDK setup are still required.
