@@ -46,6 +46,7 @@ jobs:
           sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-34" \
+            "build-tools;33.0.2" \
             "build-tools;34.0.0" \
             "cmdline-tools;latest" \
             "cmake;3.10.2.4988404" \
@@ -97,7 +98,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/SHADOW_SHOOTER-debug.apk
+          godot --headless --verbose --path . --export-debug "Android" build/SHADOW_SHOOTER-debug.apk
           test -s build/SHADOW_SHOOTER-debug.apk
 
       - name: Upload APK
