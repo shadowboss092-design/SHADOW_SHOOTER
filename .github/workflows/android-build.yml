@@ -21,9 +21,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare Android debug signing
+      - name: Install Godot Android export templates
         run: |
-          mkdir -p "$HOME/.android" build
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -fL --retry 3 \
+            "https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" \
+            -o /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          if [ -d /tmp/godot-templates/templates ]; then
+            cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          else
+            cp -a /tmp/godot-templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          fi
+
+      - name: Configure Java, Android SDK and debug signing
+        run: |
+          mkdir -p "$HOME/.android" "$HOME/.config/godot" build
           keytool -genkeypair -v \
             -keystore "$HOME/.android/debug.keystore" \
             -storepass android -keypass android \
@@ -31,11 +45,40 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US" \
             -keyalg RSA -keysize 2048 -validity 10000
 
+          JAVAC_PATH="$(readlink -f "$(command -v javac)")"
+          JAVA_HOME_PATH="$(dirname "$(dirname "$JAVAC_PATH")")"
+          ANDROID_SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+
+          if [ ! -d "$ANDROID_SDK_PATH" ]; then
+            ANDROID_JAR="$(find / -type f -name android.jar 2>/dev/null | head -n 1)"
+            if [ -n "$ANDROID_JAR" ]; then
+              ANDROID_SDK_PATH="$(dirname "$(dirname "$ANDROID_JAR")")"
+              ANDROID_SDK_PATH="$(dirname "$ANDROID_SDK_PATH")"
+            fi
+          fi
+
+          echo "Java: $JAVA_HOME_PATH"
+          echo "Android SDK: $ANDROID_SDK_PATH"
+          test -x "$JAVA_HOME_PATH/bin/java"
+          test -d "$ANDROID_SDK_PATH"
+
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_PATH"
+          export/android/android_sdk_path = "$ANDROID_SDK_PATH"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          EOF
+
       - name: Import Godot project
         run: godot --headless --editor --path . --quit
 
       - name: Export Android APK
-        run: godot --headless --path . --export-debug "Android" build/SHADOW_SHOOTER-debug.apk
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/SHADOW_SHOOTER-debug.apk
+          test -s build/SHADOW_SHOOTER-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
