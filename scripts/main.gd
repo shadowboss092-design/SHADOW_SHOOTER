@@ -64,6 +64,9 @@ func _start_match():
     player.set_script(PLAYER)
     player.position = Vector3(0,0.2,5)
     add_child(player)
+    var weapon = Node3D.new()
+    weapon.set_script(load("res://scripts/weapon.gd"))
+    player.add_child(weapon)
     for i in range(6):
         var bot = CharacterBody3D.new()
         bot.name = "Bot_%d" % i
